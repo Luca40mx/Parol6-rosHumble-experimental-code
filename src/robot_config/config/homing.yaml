@@ -14,7 +14,7 @@
       # is the safest one to be wrong about, it only spins on itself.
       # Once every direction is right, write all six:
       #   ["base", "shoulder", "upperArm", "elbow", "forearm", "wrist"]
-      joints: ["base", "shoulder", "upperArm", "elbow", "forearm"]
+      joints: ["base", "shoulder", "upperArm", "elbow", "forearm", "wrist"]
 
       # How far to look for the switch, IN EACH DIRECTION. Homing tries the
       # way home_dir points, and if that comes up empty it returns to where
@@ -43,4 +43,4 @@
       # the safe default, and it is what happens until you fill these in.
       #
       #
-      start_pose_rad: [-2.2, 0.3, -0.8, 0.4, -3.0, 0.0]
+      start_pose_rad: [-2.2, 0.3, -0.8, -0.4, -3.0, 0.0]
