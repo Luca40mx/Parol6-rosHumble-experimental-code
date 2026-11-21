@@ -3,13 +3,13 @@
 <robot name="parol_6">
   <link name="world"/>
 
-  <link name="fix_part">
+  <link name="electronics_box">
   <visual>
     <origin xyz="0.0 0.0 0" rpy="0.0 0.0 0.0"/>
     <geometry>
-      <mesh filename="package://robot_description/meshes/fix_part.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://robot_description/meshes/electronics_box.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-        <material name="fix_part_material">
+        <material name="electronics_box_material">
         <color rgba="1.0 0.0 0.0 1.0"/>
         </material>
     </visual>
@@ -17,14 +17,14 @@
     <collision>
       <origin xyz="0.0 0.0 0" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://robot_description/meshes/simplify_fix_part.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://robot_description/meshes/simplify_electronics_box.stl" scale="0.001 0.001 0.001"/>
       </geometry>
     </collision>
   </link>
 
   <joint name="base_joint" type="fixed">
     <parent link="world"/>
-    <child link="fix_part"/>
+    <child link="electronics_box"/>
     <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
   </joint>
 
@@ -53,7 +53,7 @@
   </link>
 
   <joint name="base" type="revolute">
-    <parent link="fix_part"/>
+    <parent link="electronics_box"/>
     <child link="base"/>
     <origin xyz="0.0 0.0 0.0705" rpy="0.0 0.0 0.0"/>
     <limit lower="-0.65" upper="3.14" effort="300.0" velocity="3.0"/> 

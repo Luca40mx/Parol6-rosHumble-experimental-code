@@ -1,6 +1,6 @@
-# Configurazione di RViz per il braccio: una griglia e il modello, basta.
-# Esiste per una ragione sola: Fixed Frame. Senza questo file RViz parte con
-# "map", che in parol6.urdf non esiste, e non disegna nulla.
+# RViz layout for the arm: a grid and the model, nothing else.
+# It exists for one reason only: Fixed Frame. Without this file RViz starts on
+# "map", which does not exist in parol6.urdf, and draws nothing.
 Panels:
   - Class: rviz_common/Displays
     Name: Displays
@@ -9,7 +9,7 @@ Panels:
     Name: Views
 Visualization Manager:
   Global Options:
-    # La radice dell'URDF. Il nome deve combaciare esattamente.
+    # The root of the URDF. The name has to match exactly.
     Fixed Frame: world
     Background Color: 48; 48; 48
     Frame Rate: 30
@@ -23,16 +23,16 @@ Visualization Manager:
     - Class: rviz_default_plugins/RobotModel
       Name: RobotModel
       Enabled: true
-      # robot_state_publisher pubblica l'URDF su questo topic, così RViz non
-      # ha bisogno di una sua copia del file.
+      # robot_state_publisher publishes the URDF on this topic, so RViz does
+      # not need a copy of the file of its own.
       Description Source: Topic
       Description Topic:
         Value: /robot_description
         Depth: 5
-        # robot_state_publisher pubblica il modello UNA VOLTA sola, all'avvio,
-        # con durability transient_local. Un iscritto "volatile" lo riceve solo
-        # se si iscrive prima: una corsa che a volte perdi, e quando la perdi
-        # RViz non disegna niente senza dire perche'.
+        # robot_state_publisher publishes the model ONCE only, at startup,
+        # with transient_local durability. A "volatile" subscriber receives it
+        # only if it subscribes first: a race you sometimes lose, and when you
+        # lose it RViz draws nothing without saying why.
         Durability Policy: Transient Local
         Reliability Policy: Reliable
       Visual Enabled: true

@@ -3,10 +3,10 @@ project(robot_config)
 
 find_package(ament_cmake REQUIRED)
 
-# Questo pacchetto non contiene codice: installa solo config/, cioe' i file
-# YAML che vengono passati come parametri ai nodi. Ogni file che aggiungi in
-# quella cartella viene installato da solo.
-# Chi avvia i nodi e' robot_bringup, che legge gli YAML da qui.
+# This package holds no code: it installs config/ and nothing else, that is,
+# the YAML files that are passed to the nodes as parameters. Every file you add
+# to that folder is installed on its own.
+# The nodes are started by robot_bringup, which reads the YAML files from here.
 install(DIRECTORY config
   DESTINATION share/${PROJECT_NAME})
 

@@ -17,7 +17,7 @@ robot_ws/
 │   ├── robot_config/        # only data: the YAML parameter files
 │   │   └── config/*.yaml
 │   ├── robot_bringup/      # how to start things: launch files + RViz layout
-│   │   ├── launch/{robot_bridge,homing,display}.launch.py
+│   │   ├── launch/{robot_bridge,homing,rviz_display}.launch.py
 │   │   └── rviz/parol6.rviz
 │   ├── arduino_ros_bridge/  # serial bridge: radians <-> motor steps
 │   ├── robot_homing/        # finds the limit switches, defines zero
@@ -117,7 +117,7 @@ Stop a node with `Ctrl+C`.
 ## Configuration (YAML parameters)
 
 All shared settings live in `src/robot_config/config/*.yaml` (`common.yaml`,
-`hardware.yaml`, `software.yaml`). The values in these files are placeholders.
+`hardware.yaml`, `homing.yaml`, `software.yaml`). The values in these files are placeholders.
 
 ```bash
 ros2 launch robot_bringup robot_bridge.launch.py   # starts the nodes with every YAML file

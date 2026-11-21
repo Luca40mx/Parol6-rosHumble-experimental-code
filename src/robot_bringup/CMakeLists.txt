@@ -3,8 +3,9 @@ project(robot_bringup)
 
 find_package(ament_cmake REQUIRED)
 
-# Nessun codice da compilare: installa i launch file e la disposizione di
-# RViz. I parametri YAML stanno in robot_config, e i launch li leggono da la'.
+# No code to compile: this installs the launch files and the RViz layout.
+# The YAML parameters live in robot_config, and the launch files read them
+# from there.
 install(DIRECTORY launch rviz
   DESTINATION share/${PROJECT_NAME})
 

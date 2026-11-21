@@ -3,14 +3,14 @@
 <package format="3">
   <name>robot_description</name>
   <version>0.0.0</version>
-  <description>Il modello del PAROL6: URDF e mesh</description>
+  <description>The PAROL6 model: URDF and meshes</description>
   <maintainer email="145957795+Luca40mx@users.noreply.github.com">luca</maintainer>
   <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
-  <!-- Non servono per compilare, servono per far GIRARE il launch file.
-       Senza, chi clona il repo non sa cosa installare. -->
+  <!-- Not needed to build, needed to RUN the launch file. Without them,
+       whoever clones the repo does not know what to install. -->
   <exec_depend>robot_state_publisher</exec_depend>
   <exec_depend>joint_state_publisher_gui</exec_depend>
   <exec_depend>rviz2</exec_depend>

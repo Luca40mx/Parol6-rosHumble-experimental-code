@@ -3,24 +3,24 @@
 <package format="3">
   <name>robot_bringup</name>
   <version>0.0.0</version>
-  <description>Come si avvia il robot: i launch file e la disposizione di RViz</description>
+  <description>How the robot is started: the launch files and the RViz layout</description>
   <maintainer email="145957795+Luca40mx@users.noreply.github.com">Luca40mx</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
-  <!-- Serve a tempo di esecuzione ai launch file. -->
+  <!-- Needed at run time by the launch files. -->
   <exec_depend>ament_index_python</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
 
-  <!-- Dove stanno i file YAML che i launch passano ai nodi. -->
+  <!-- Where the YAML files that the launch files pass to the nodes live. -->
   <exec_depend>robot_config</exec_depend>
 
-  <!-- Il modello del braccio, che display.launch.py legge. -->
+  <!-- The arm model, which rviz_display.launch.py reads. -->
   <exec_depend>robot_description</exec_depend>
 
-  <!-- I nodi che questi launch avviano. Una riga per ogni nodo nuovo. -->
+  <!-- The nodes these launch files start. One line per new node. -->
   <exec_depend>arduino_ros_bridge</exec_depend>
   <exec_depend>robot_homing</exec_depend>
   <exec_depend>robot_state_publisher</exec_depend>

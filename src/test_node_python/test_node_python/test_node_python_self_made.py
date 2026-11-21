@@ -13,7 +13,7 @@ class TestNodePython(Node):
         self.counter = 0
 
         self.declare_parameter("common.log_level", 20) 
-        self.declare_parameter("common.robot_name", "nome a caso sbagliato!")
+        self.declare_parameter("common.robot_name", "wrong name on purpose!")
 
         log_level = self.get_parameter("common.log_level").value
         self.get_logger().set_level(log_level)
@@ -26,11 +26,11 @@ class TestNodePython(Node):
     def timer(self):
         self.counter = self.counter + 1
         time.sleep(0.2)
-        self.get_logger().info(f"Ciao dalla funzione timer: {self.counter}")
+        self.get_logger().info(f"Hello from the timer function: {self.counter}")
 
     def compute_frequency(self):
         frequency = 1 / (self.counter + 1)
-        self.get_logger().info(f"Ciao questa è la frequenza dalla funzione compute_frequency: {frequency}")
+        self.get_logger().info(f"Hello, this is the frequency from the compute_frequency function: {frequency}")
 
 
         
@@ -43,7 +43,7 @@ def main():
 
     rclpy.init()
 
-    node = TestNodePython("nome_che_vuoi_dare_al_nodo")
+    node = TestNodePython("any_name_you_want_for_the_node")
     node.compute_frequency()
 
     while True:
