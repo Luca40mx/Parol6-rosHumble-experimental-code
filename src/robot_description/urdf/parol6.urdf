@@ -3,28 +3,28 @@
 <robot name="parol_6">
   <link name="world"/>
 
-  <link name="base_link">
+  <link name="fix_part">
   <visual>
     <origin xyz="0.0 0.0 0" rpy="0.0 0.0 0.0"/>
     <geometry>
-      <mesh filename="package://robot_description/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://robot_description/meshes/fix_part.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-        <material name="base_link_material">
-        <color rgba="255.0 0.0 0.0 1.0"/>
+        <material name="fix_part_material">
+        <color rgba="1.0 0.0 0.0 1.0"/>
         </material>
     </visual>
 
     <collision>
       <origin xyz="0.0 0.0 0" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://robot_description/meshes/simplify_base_link.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://robot_description/meshes/simplify_fix_part.stl" scale="0.001 0.001 0.001"/>
       </geometry>
     </collision>
   </link>
 
   <joint name="base_joint" type="fixed">
     <parent link="world"/>
-    <child link="base_link"/>
+    <child link="fix_part"/>
     <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
   </joint>
 
@@ -33,13 +33,13 @@
 
 
 
-  <link name="L1">
+  <link name="base">
     <visual>
       <origin xyz="0.0 0.0 -0.0705" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://robot_description/meshes/L1.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://robot_description/meshes/base.stl" scale="0.001 0.001 0.001"/>
       </geometry>
-      <material name="L1_material">
+      <material name="base_material">
         <color rgba="0.90 0.49 0.13 1.0"/>
       </material>
     </visual>
@@ -47,14 +47,14 @@
     <collision>
       <origin xyz="0.0 0.0 -0.0705" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://robot_description/meshes/simplify_L1.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://robot_description/meshes/simplify_base.stl" scale="0.001 0.001 0.001"/>
       </geometry>
     </collision>
   </link>
 
-  <joint name="L1" type="revolute">
-    <parent link="base_link"/>
-    <child link="L1"/>
+  <joint name="base" type="revolute">
+    <parent link="fix_part"/>
+    <child link="base"/>
     <origin xyz="0.0 0.0 0.0705" rpy="0.0 0.0 0.0"/>
     <limit lower="-0.65" upper="3.14" effort="300.0" velocity="3.0"/> 
     <axis xyz="0.0 0.0 1.0"/>
@@ -66,13 +66,13 @@
 
 
 
- <link name="L2">
+ <link name="shoulder">
     <visual>
       <origin xyz="0.023421 0.050 -0.11050" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://robot_description/meshes/L2.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://robot_description/meshes/shoulder.stl" scale="0.001 0.001 0.001"/>
       </geometry>
-      <material name="L2_material">
+      <material name="shoulder_material">
         <color rgba="0.20 0.55 0.85 1.0"/>
       </material>
     </visual>
@@ -80,14 +80,14 @@
     <collision>
       <origin xyz="0.023421 0.050 -0.11050" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://robot_description/meshes/simplify_L2.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://robot_description/meshes/simplify_shoulder.stl" scale="0.001 0.001 0.001"/>
       </geometry>
     </collision>  
   </link>
 
-  <joint name="L2" type="revolute">
-    <parent link="L1"/>
-    <child link="L2"/>
+  <joint name="shoulder" type="revolute">
+    <parent link="base"/>
+    <child link="shoulder"/>
     <origin xyz="-0.023421 -0.050 0.039" rpy="0.0 0.0 0.0"/>
     <limit lower="-0.6" upper="1.3" effort="300.0" velocity="3.0"/> 
     <axis xyz="0.0 1.0 0.0"/>
@@ -99,13 +99,13 @@
 
 
 
-  <link name="L3">
+  <link name="upperArm">
     <visual>
       <origin xyz="0.134652 0.03420 -0.252019" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://robot_description/meshes/L3.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://robot_description/meshes/upperArm.stl" scale="0.001 0.001 0.001"/>
       </geometry>
-      <material name="L3_material">
+      <material name="upperArm_material">
         <color rgba="0.30 0.69 0.31 1.0"/>
       </material>
     </visual>
@@ -113,14 +113,14 @@
     <collision>
       <origin xyz="0.134652 0.03420 -0.252019" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://robot_description/meshes/simplify_L3.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://robot_description/meshes/simplify_upperArm.stl" scale="0.001 0.001 0.001"/>
       </geometry>
     </collision>    
   </link>
 
-  <joint name="L3" type="revolute">
-    <parent link="L2"/>
-    <child link="L3"/>
+  <joint name="upperArm" type="revolute">
+    <parent link="shoulder"/>
+    <child link="upperArm"/>
     <origin xyz="-0.111231 0.01580 0.141519" rpy="0.0 0.0 0.0"/>
     <limit lower="-1.2" upper="0.4" effort="300.0" velocity="3.0"/> 
     <axis xyz="0.0 1.0 0.0"/>
@@ -132,13 +132,13 @@
 
 
   
-  <link name="L4">
+  <link name="elbow">
     <visual>
       <origin xyz="0.205702 -0.00180 -0.295519" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://robot_description/meshes/L4.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://robot_description/meshes/elbow.stl" scale="0.001 0.001 0.001"/>
       </geometry>
-      <material name="L4_material">
+      <material name="elbow_material">
         <color rgba="0.95 0.77 0.06 1.0"/>
       </material>
     </visual>
@@ -146,14 +146,14 @@
     <collision>
       <origin xyz="0.205702 -0.00180 -0.295519" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://robot_description/meshes/simplify_L4.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://robot_description/meshes/simplify_elbow.stl" scale="0.001 0.001 0.001"/>
       </geometry>
     </collision>   
   </link>
 
-  <joint name="L4" type="revolute">
-    <parent link="L3"/>
-    <child link="L4"/>
+  <joint name="elbow" type="revolute">
+    <parent link="upperArm"/>
+    <child link="elbow"/>
     <origin xyz="-0.07105 0.036 0.04350" rpy="0.0 0.0 0.0"/>
     <limit lower="-1.57" upper="1.57" effort="300.0" velocity="3.0"/> 
     <axis xyz="1.0 0.0 0.0"/>
@@ -167,13 +167,13 @@
 
 
 
-  <link name="L5">
+  <link name="forearm">
     <visual>
       <origin xyz="0.311002 -0.02955 -0.295519" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://robot_description/meshes/L5.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://robot_description/meshes/forearm.stl" scale="0.001 0.001 0.001"/>
       </geometry>
-      <material name="L5_material">
+      <material name="forearm_material">
         <color rgba="0.61 0.35 0.71 1.0"/>
       </material>
     </visual>
@@ -181,14 +181,14 @@
     <collision>
       <origin xyz="0.311002 -0.02955 -0.295519" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://robot_description/meshes/simplify_L5.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://robot_description/meshes/simplify_forearm.stl" scale="0.001 0.001 0.001"/>
       </geometry>
     </collision>    
   </link>
 
-  <joint name="L5" type="revolute">
-    <parent link="L4"/>
-    <child link="L5"/>
+  <joint name="forearm" type="revolute">
+    <parent link="elbow"/>
+    <child link="forearm"/>
     <origin xyz="-0.10530 0.02715 0.0" rpy="0.0 0.0 0.0"/>
     <limit lower="-0.4" upper="3.14" effort="300.0" velocity="3.0"/> 
     <axis xyz="0.0 1.0 0.0"/>
@@ -201,13 +201,13 @@
 
 
 
-  <link name="L6">
+  <link name="wrist">
     <visual>
       <origin xyz="0.311002 -0.00250 -0.246019" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://robot_description/meshes/L6.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://robot_description/meshes/wrist.stl" scale="0.001 0.001 0.001"/>
       </geometry>
-      <material name="L6_material">
+      <material name="wrist_material">
         <color rgba="0.85 0.27 0.27 1.0"/>
       </material>
     </visual>
@@ -215,14 +215,14 @@
     <collision>
       <origin xyz="0.311002 -0.00250 -0.246019" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://robot_description/meshes/simplify_L6.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://robot_description/meshes/simplify_wrist.stl" scale="0.001 0.001 0.001"/>
       </geometry>
     </collision>    
   </link>
 
-  <joint name="L6" type="revolute">
-    <parent link="L5"/>
-    <child link="L6"/>
+  <joint name="wrist" type="revolute">
+    <parent link="forearm"/>
+    <child link="wrist"/>
     <origin xyz="0.0 -0.02645 -0.04950" rpy="0.0 0.0 0.0"/>
     <limit lower="-3.14" upper="3.14" effort="300.0" velocity="3.0"/> 
     <axis xyz="0.0 0.0 1.0"/>
