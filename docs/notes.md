@@ -135,7 +135,7 @@ three lines (declare, read, `set_level`).
 
 ```bash
 ros2 run <package> <executable>
-ros2 launch robot_config robot_config.launch.py
+ros2 launch robot_bringup robot_bridge.launch.py
 ros2 node list
 ros2 node info /test_node_python
 ros2 topic list
@@ -187,16 +187,21 @@ The Arduino only **reads sensors and drives motors**. Every decision belongs to
 ROS 2. The only logic that stays in the firmware is immediate safety, because
 serial latency is too high for it:
 
-- stop a motor when its own limit switch triggers;
-- stop everything if no command arrives for N milliseconds (watchdog).
+- stop a joint when its own limit switch closes, in that direction only;
+- freeze everything while the emergency button is held.
 
-Consequences for the code:
+**There is no watchdog.** Nothing in the firmware stops the arm when the host
+goes quiet, so a target already given is carried out whatever happens to ROS 2.
+Worth adding, not written yet.
 
-- **`loop()` must never block.** No `delay()`, no `while (distanceToGo() != 0)`.
-  Each pass: read serial, call `run()` once per motor, send status periodically.
-- 9600 baud is too slow for the telemetry of six joints; use 115200.
-- Limit switches must block movement **towards** the switch only, otherwise a
-  joint resting on its switch can never move away, which breaks homing.
+Consequences for the code, all of them already applied:
+
+- **`loop()` never blocks.** No `delay()`, no `while (distanceToGo() != 0)`.
+  Each pass: read serial, call `run()` once per motor, send status when due.
+- 9600 baud is too slow for the telemetry of six joints. The link runs at
+  250000, and `monitor_speed` matches it.
+- A limit switch blocks movement **towards** the switch only, otherwise a joint
+  resting on its switch could never move away, which would break homing.
 
 ---
 
@@ -256,7 +261,7 @@ Consequences for the code:
 
   ```bash
   socat pty,raw,echo=0,link=/tmp/A pty,raw,echo=0,link=/tmp/B &
-  ros2 run arm_bridge arm_bridge --ros-args --params-file <hardware.yaml> \
+  ros2 run arduino_ros_bridge bridge --ros-args --params-file <hardware.yaml> \
       -p hardware.port:=/tmp/A
   ```
 
@@ -282,10 +287,10 @@ Two lessons, both already applied to `firmware/src/main.cpp`:
   reading LOW without interruption for `DEBOUNCE_MS` (5 ms). Noise is far
   shorter than that, a real press far longer. The cost is a 5 ms late
   detection, about 2 steps of overtravel at 400 steps/s.
-* **Never drop a command silently.** The firmware now sends `b <joint> <dir>`
-  whenever a limit switch makes it abandon a target, and `arm_bridge` turns
-  that into a ROS warning. The bug was hard to find only because the firmware
-  stopped without saying so.
+* **Never drop a command silently.** The firmware now sends
+  `blocked <joint> <dir>` whenever a limit switch makes it abandon a target,
+  and the bridge turns that into a log line naming the joint. The bug was hard
+  to find only because the firmware stopped without saying so.
 
 Reading the switches while the arm is idle proves nothing: the noise exists
 only while a motor is being pulsed. Tell the two apart by the step counter in
@@ -293,8 +298,8 @@ the status line, not by the switch byte:
 
 | Counter | Meaning |
 |---|---|
-| stops short, `b` line printed | the switch reads pressed, really or from noise |
-| stops short, no `b` line | something else; collect the output |
+| stops short, `blocked` line printed | the switch reads pressed, really or from noise |
+| stops short, no `blocked` line | something else; collect the output |
 | reaches the target, joint still | the pulse never got to the driver (wiring, wrong pin) |
 | reaches the target, joint moves | fine |
 
@@ -342,7 +347,7 @@ nowhere else.
 
 ## Homing
 
-`ros2 launch robot_config homing.launch.py`, with the bridge already running in
+`ros2 launch robot_bringup homing.launch.py`, with the bridge already running in
 another terminal. One joint at a time, and for each one:
 
 1. creep towards the limit switch until it closes;
@@ -541,8 +546,8 @@ Everything ROS-related goes AFTER `--ros-args`: `--params-file`, `-p name:=value
 back to every `declare_parameter` default, and **nothing warns you**:
 
 ```bash
-ros2 run arm_bridge arm_bridge --params-file hardware.yaml              # IGNORED
-ros2 run arm_bridge arm_bridge --ros-args --params-file hardware.yaml   # correct
+ros2 run arduino_ros_bridge bridge --params-file hardware.yaml            # IGNORED
+ros2 run arduino_ros_bridge bridge --ros-args --params-file hardware.yaml # correct
 ```
 
 How to spot it: the node logs the defaults from the code instead of the YAML
@@ -551,7 +556,7 @@ values. The bridge prints `1.0 ratio` instead of `6.4 ratio`.
 A launch file cannot make this mistake, so prefer it:
 
 ```bash
-ros2 launch robot_config robot_config.launch.py
+ros2 launch robot_bringup robot_bridge.launch.py
 ```
 
 ## Serial port names move

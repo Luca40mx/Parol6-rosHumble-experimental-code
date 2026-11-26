@@ -5,12 +5,18 @@
   <version>0.0.0</version>
   <description>The PAROL6 model: URDF and meshes</description>
   <maintainer email="145957795+Luca40mx@users.noreply.github.com">luca</maintainer>
-  <license>MIT</license>
+  <!-- Two licenses, because this package holds two kinds of thing. The URDF
+       and the packaging are Apache-2.0 like the rest of the repo. The STL
+       meshes under meshes/ are derived from the PAROL6 hardware files and stay
+       CERN-OHL-S-2.0. The README says which mesh is which. -->
+  <license>Apache-2.0</license>
+  <license>CERN-OHL-S-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
-  <!-- Not needed to build, needed to RUN the launch file. Without them,
-       whoever clones the repo does not know what to install. -->
+  <!-- Not needed to build, needed to DISPLAY this model: these are the three
+       nodes that rviz_display.launch.py in robot_bringup starts. Declared here
+       as well, so whoever clones the repo knows what the model needs. -->
   <exec_depend>robot_state_publisher</exec_depend>
   <exec_depend>joint_state_publisher_gui</exec_depend>
   <exec_depend>rviz2</exec_depend>

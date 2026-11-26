@@ -23,7 +23,7 @@
       #   gear_ratio     reduction between motor and joint, from the PAROL6
       #                  documentation
       #   invert         set to true if the joint turns the wrong way
-      #   max_abs_rad    arm_bridge refuses any target beyond +/- this value.
+      #   max_abs_rad    the bridge refuses any target beyond +/- this value.
       #                  These are the PAROL6 joint travels. Until the arm has
       #                  been homed they are only a TYPO GUARD measured from
       #                  the power-on position, because the firmware calls
@@ -40,7 +40,7 @@
       #                  that becomes 0 rad, so this number IS the zero.
       #                  It has to be wide enough for the switch to release.
       #
-      # arm_bridge computes:
+      # The bridge computes:
       #   steps_per_rad = steps_per_rev * microsteps * gear_ratio / (2*pi)
       #
       # Raising microsteps gives a finer joint but a slower arm, because the

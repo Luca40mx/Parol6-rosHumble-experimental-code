@@ -3,8 +3,10 @@
     ros2 launch robot_bringup rviz_display.launch.py
 
 No Arduino needed: the sliders publish the angles themselves, on
-/rviz/joint_states. That topic is deliberately NOT /joint_states, which the
-real arm uses, so these made-up angles can never reach the motors.
+/rviz/joint_states. The real arm never uses that topic: the bridge publishes
+the real angles on /robot/joint_states. So these made-up angles cannot reach
+anything that drives a motor, and the simulation can be left running while the
+real arm works.
 This is for checking the URDF and the meshes, not for watching the real robot.
 
 The three nodes it starts:

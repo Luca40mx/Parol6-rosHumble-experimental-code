@@ -1,22 +1,43 @@
 # Parol6 rosHumble experimental code
 
-Experimental ROS 2 Humble code for the PAROL6 robot arm. This is a work in
-progress and a learning workspace. For now it only contains two minimal nodes
-that log a message once per second, one in Python and one in C++.
+<!-- Drop the recording in docs/media/arm_rviz.gif and this image appears. -->
+![The arm moving in RViz](docs/media/arm_rviz.gif)
 
-| Package | Build type | Language | Executable |
-|---|---|---|---|
-| `test_node_python` | `ament_python` | Python | `test_node_python` |
-| `test_node_cpp` | `ament_cmake` | C++ | `test_node_cpp` |
+Experimental ROS 2 Humble workspace for a desktop robot arm built on the PAROL6
+design. It is a learning workspace, written while learning ROS 2, and it is kept
+up to date as the arm grows.
+
+What is in it today:
+
+- a hand written URDF of the six joint arm, with STL meshes;
+- an RViz setup that lets you move the model with sliders, no hardware needed;
+- a serial bridge node that talks to the Arduino in radians and steps;
+- a homing node that finds the six limit switches and defines zero;
+- the Arduino Mega firmware that drives the motors and reads the switches;
+- all tunable values in YAML parameter files, in one package;
+- a long notes file with the commands, the traps and the decisions.
+
+| Package | Build type | What it holds |
+|---|---|---|
+| `robot_description` | `ament_cmake` | the URDF and the STL meshes |
+| `robot_bringup` | `ament_cmake` | the launch files and the RViz layout |
+| `robot_config` | `ament_cmake` | the YAML parameter files, no code |
+| `arduino_ros_bridge` | `ament_python` | serial bridge: radians to steps and back |
+| `robot_homing` | `ament_python` | finds the limit switches, defines zero |
+| `test_node_python` | `ament_python` | learning leftovers: a node that logs once a second |
+| `test_node_cpp` | `ament_cmake` | the same node in C++ |
 
 ## Layout
 
 ```text
 robot_ws/
 ├── src/                     # all source code
+│   ├── robot_description/   # the arm model
+│   │   ├── urdf/parol6.urdf
+│   │   └── meshes/*.stl
 │   ├── robot_config/        # only data: the YAML parameter files
 │   │   └── config/*.yaml
-│   ├── robot_bringup/      # how to start things: launch files + RViz layout
+│   ├── robot_bringup/       # how to start things: launch files + RViz layout
 │   │   ├── launch/{robot_bridge,homing,rviz_display}.launch.py
 │   │   └── rviz/parol6.rviz
 │   ├── arduino_ros_bridge/  # serial bridge: radians <-> motor steps
@@ -28,9 +49,11 @@ robot_ws/
 │   ├── platformio.ini
 │   └── src/main.cpp
 ├── docs/
-│   └── notes.md             # cheat sheet: commands, gotchas, decisions
+│   ├── notes.md             # cheat sheet: commands, gotchas, decisions
+│   └── media/               # screenshots and recordings
 ├── .vscode/
 │   └── c_cpp_properties.json   # C++ IntelliSense config for ROS 2 Humble
+├── .gitattributes           # the STL meshes are stored with Git LFS
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -49,6 +72,7 @@ stored in git. You recreate them on every machine by building.
 | C++ compiler | g++ 11.4, C++17 |
 | CMake | 3.22 |
 | Build tool | colcon (`python3-colcon-common-extensions`) |
+| Board | Arduino Mega 2560, PlatformIO |
 
 ROS 2 Humble targets Ubuntu 22.04. Other Ubuntu versions are not supported by
 this setup.
@@ -65,7 +89,18 @@ this setup.
    sudo apt install build-essential cmake python3-colcon-common-extensions
    ```
 
-3. Clone this repository into your home directory:
+3. Install the two things `ros-humble-desktop` does not bring with it:
+
+   ```bash
+   sudo apt install ros-humble-joint-state-publisher-gui python3-serial
+   ```
+
+   The first one is the window with the sliders used by the RViz simulation.
+   The second one is pyserial, which the bridge node imports to open the serial
+   port. `rviz2` and `robot_state_publisher` are already part of
+   `ros-humble-desktop`.
+
+4. Clone this repository into your home directory.
 
    The STL meshes are stored with Git LFS, so install it **before** cloning.
    Without it the clone succeeds but every `.stl` arrives as a small text file
@@ -77,7 +112,7 @@ this setup.
    git clone https://github.com/Luca40mx/Parol6-rosHumble-experimental-code.git ~/robot_ws
    ```
 
-4. Build the workspace:
+5. Build the workspace:
 
    ```bash
    cd ~/robot_ws
@@ -85,7 +120,7 @@ this setup.
    colcon build
    ```
 
-5. Optional: make new terminals source ROS and this workspace automatically by
+6. Optional: make new terminals source ROS and this workspace automatically by
    adding these lines to `~/.bashrc`:
 
    ```bash
@@ -95,40 +130,243 @@ this setup.
    fi
    ```
 
+## Try it without the robot (RViz simulation)
+
+This is the quickest thing to run, and the best way to check the model. Nothing
+has to be plugged in, and no motor can move:
+
+```bash
+cd ~/robot_ws
+source install/setup.bash
+ros2 launch robot_bringup rviz_display.launch.py
+```
+
+Two windows open. One is RViz, showing the arm standing on its electronics box.
+The other is a small window with six sliders, one per joint. Drag a slider and
+the model follows.
+
+Three nodes start:
+
+| Node | From package | What it does |
+|---|---|---|
+| `robot_state_publisher` | `robot_state_publisher` | reads the URDF and turns joint angles into the position of every part, on `/tf` |
+| `joint_state_publisher` | `joint_state_publisher_gui` | the window with the six sliders. It publishes the angles you set |
+| `rviz` | `rviz2` | draws the result |
+
+The sliders know the six joint names and their limits because
+`joint_state_publisher` reads the URDF off `/robot_description`, which
+`robot_state_publisher` publishes.
+
+### Why the simulation has a topic of its own
+
+The launch file remaps `/joint_states` to `/rviz/joint_states` on both the
+sliders and `robot_state_publisher`. The real arm does not use that topic at
+all: the bridge publishes the real angles on `/robot/joint_states`.
+
+So the two worlds never meet. The angles you invent with a slider cannot reach
+anything that drives a motor, not even by accident, and you can leave the
+simulation running while the real arm works.
+
+## Topics
+
+Everything the real arm uses lives under `/robot/`. Everything the simulation
+uses lives under `/rviz/`.
+
+| Topic | Message type | Published by | Subscribed by |
+|---|---|---|---|
+| `/robot/target_rad` | `std_msgs/Float64MultiArray` | `homing_node`, or you by hand | `arduino_ros_bridge_node` |
+| `/robot/command` | `std_msgs/String` | `homing_node`, or you by hand | `arduino_ros_bridge_node` |
+| `/robot/joint_states` | `sensor_msgs/JointState` | `arduino_ros_bridge_node` | `homing_node` |
+| `/robot/sensor_states` | `std_msgs/UInt8MultiArray` | `arduino_ros_bridge_node` | `homing_node` |
+| `/robot/homed` | `std_msgs/UInt8MultiArray` | `homing_node` | nothing yet |
+| `/rviz/joint_states` | `sensor_msgs/JointState` | `joint_state_publisher` | `robot_state_publisher` |
+| `/robot_description` | `std_msgs/String` | `robot_state_publisher` | `rviz`, `joint_state_publisher` |
+| `/tf`, `/tf_static` | `tf2_msgs/TFMessage` | `robot_state_publisher` | `rviz` |
+
+Notes on three of them:
+
+- **`/robot/target_rad` carries six absolute angles in radians**, in joint
+  order, never a relative move. Sending the same message twice moves nothing
+  the second time.
+- **`/robot/sensor_states` carries the six limit switches**, 1 pressed and 0
+  free, in the same order.
+- **`/robot/homed` says which joints have a zero that means something**, 1 or 0
+  per joint. It is published `transient_local`, so a node that starts later
+  still receives the last value. It only exists while the homing node is
+  alive, because that node is the publisher that holds the value.
+
+The joint order is the same everywhere, in the firmware, in the nodes, in the
+YAML files and in the URDF:
+
+```text
+0 base   1 shoulder   2 upperArm   3 elbow   4 forearm   5 wrist
+```
+
+## How the real arm is driven
+
+Four pieces, from the motors up to ROS 2.
+
+**The firmware** (`firmware/src/main.cpp`) is deliberately dumb. It moves each
+joint to the step position it was told, reports where it really is, and that is
+all. Every decision about paths, speeds and homing is made in ROS 2. The only
+logic that stays on the board is immediate safety: a limit switch blocks its own
+joint in the direction it was travelling when the switch closed, and the
+emergency button on pin D28 freezes everything without touching any target.
+Switch readings are debounced for 5 ms, because stepper drivers are noisy enough
+to fake a press.
+
+**The serial link** is plain text, one command per line, at 250000 baud.
+micro-ROS is not an option on an ATmega2560 with 8 KB of RAM, so this protocol
+plus a bridge node is what replaces it.
+
+| Direction | Line |
+|---|---|
+| ROS to Arduino | `target_steps <t0..t5>` absolute targets in steps |
+| ROS to Arduino | `halt` stop where you are |
+| ROS to Arduino | `zero` call this position zero |
+| Arduino to ROS | `ok` / `err` |
+| Arduino to ROS | `position_steps <p0..p5>` every 100 ms |
+| Arduino to ROS | `sensors <s0..s5>` every 100 ms |
+| Arduino to ROS | `estop <e>` every 100 ms, 1 while the button is held |
+| Arduino to ROS | `blocked <joint> <dir>` a switch dropped a target |
+
+**The bridge** (`arduino_ros_bridge`) is the only translator. It turns radians
+into steps on the way down and steps into radians on the way back, using
+`steps_per_rev`, `microsteps` and `gear_ratio` from `hardware.yaml`. A timer
+reads the serial port 50 times a second, which is twice as often as the Arduino
+sends its lines, so the bridge never falls behind. It also refuses, instead of
+clamping, any target further out than `max_abs_rad`: a value that far out is a
+typo, not a request.
+
+**Homing** (`robot_homing`) exists because the firmware calls `zero` wherever
+the arm happened to be when it was switched on, so 0 rad means nothing. The
+limit switches are the only things on the arm that never move. Homing creeps one
+joint at a time until its switch closes, goes back and tries the other way if
+the first way comes up empty, then steps `home_offset_rad` off the switch. When
+every joint stands on its home position, a single `zero` turns that whole pose
+into zeros, and the arm walks to `homing.start_pose_rad` one joint at a time.
+
+### Running it
+
+Two terminals, in this order. The bridge has to be up first, because homing
+waits for `/robot/joint_states`:
+
+```bash
+# Terminal 1: the bridge. Leave it running.
+ros2 launch robot_bringup robot_bridge.launch.py
+
+# Terminal 2: homing. It MOVES THE ARM as soon as it starts.
+ros2 launch robot_bringup homing.launch.py
+```
+
+Homing is a separate launch file on purpose. It is not something to start by
+accident.
+
+Three things are worth knowing before the first run:
+
+- **The bridge stays running for the whole session.** It holds the serial port,
+  and opening that port resets the Arduino over DTR.
+- **A bridge restart throws the homing away**, because the zero lives in the
+  Arduino's RAM. Home again after every restart.
+- **Nothing in this stack checks collisions.** There is no model of the desk.
+  That is why homing moves one joint at a time.
+
+To move a joint by hand, with the bridge running:
+
+```bash
+ros2 topic pub --once /robot/target_rad \
+  std_msgs/Float64MultiArray "{data: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}"
+ros2 topic echo /robot/joint_states --once --field position
+```
+
+## The URDF
+
+`src/robot_description/urdf/parol6.urdf` is hand written, 230 lines, and
+minimal on purpose. There is no xacro, no `<inertial>`, no `ros2_control` and no
+Gazebo block. It describes shapes and joints, nothing else, which is all RViz
+needs.
+
+The chain is one link after another, each joint driving the link it is named
+after:
+
+```text
+world
+└── electronics_box      (base_joint, fixed)
+    └── base             (base, revolute, Z)
+        └── shoulder     (shoulder, revolute, Y)
+            └── upperArm (upperArm, revolute, Y)
+                └── elbow (elbow, revolute, X)
+                    └── forearm (forearm, revolute, Y)
+                        └── wrist (wrist, revolute, Z)
+```
+
+`world` is an empty link and exists only to give the model a fixed root, which
+is what the RViz layout uses as its Fixed Frame. `electronics_box` is the box
+the arm stands on. Then come the six real joints, in the same order as
+everywhere else in the workspace.
+
+**Two meshes per link.** The `<visual>` mesh is the full detail STL, between
+1.8 MB and 15 MB each. The `<collision>` mesh is a `simplify_` version of the
+same part, 10 to 30 times smaller. Collision shapes are what a planner tests
+against thousands of times a second, so they are kept cheap. Nothing in this
+workspace does collision checking yet, but the model is ready for it.
+
+**The `0.001 0.001 0.001` scale on every mesh** converts millimetres to metres.
+The STLs come out of CAD in millimetres and ROS works in metres, so without it
+the arm would be drawn 1000 times too big.
+
+**The `<limit>` values are for the model, not for the arm.** They bound the
+RViz sliders. The limit the real arm obeys is `max_abs_rad` in `hardware.yaml`,
+which the bridge enforces, and the two are written independently. The `effort`
+and `velocity` numbers are placeholders: nothing reads them.
+
+## Configuration (YAML parameters)
+
+All tunable values live in `src/robot_config/config/*.yaml`. The launch files
+load **every** `.yaml` in that folder and hand the whole set to each node, so a
+new file needs no launch edit.
+
+| File | What it holds | Real values? |
+|---|---|---|
+| `hardware.yaml` | serial port, baud rate, and per joint steps, gear ratio, travel guard, homing direction | yes, measured on this arm |
+| `homing.yaml` | which joints to home, how far to look, creep step, start pose | yes |
+| `common.yaml` | robot name and log level | log level is real, the rest is a placeholder |
+| `software.yaml` | loop rate, debug flag, mode | placeholders, read only by the test nodes |
+
+A node sees a value as `prefix.key`, where the prefix is the block written
+inside the file. So `num_joints` under `hardware:` arrives as
+`hardware.num_joints`.
+
+- **Add a value:** copy a line in a YAML file, then `colcon build`.
+- **Add a YAML file:** copy an existing file in `config/`, change its prefix,
+  then `colcon build`.
+- **Use a value in a node:** declare it with `declare_parameter`, then read it
+  with `get_parameter`. See `bridge.py` for the real case and
+  `test_node_python.py` for a commented one.
+- A value that is in a YAML file but not declared in a node is ignored by that
+  node, with no warning. That is the most common reason a value seems not to
+  arrive.
+- Editing a YAML needs `colcon build`, because the installed file is a copy.
+
 ## Daily use
 
 ```bash
 cd ~/robot_ws
 colcon build                      # only after changing code
 source install/setup.bash         # only in terminals opened before the build
-
-# Terminal 1
-ros2 run test_node_python test_node_python
-# Terminal 2
-ros2 run test_node_cpp test_node_cpp
-# Terminal 3
-ros2 node list
-ros2 node info /test_node_python
-ros2 node info /test_node_cpp
 ```
 
-Stop a node with `Ctrl+C`.
+Then either the simulation or the real arm, both described above. Stop any node
+with `Ctrl+C`.
 
-## Configuration (YAML parameters)
-
-All shared settings live in `src/robot_config/config/*.yaml` (`common.yaml`,
-`hardware.yaml`, `homing.yaml`, `software.yaml`). The values in these files are placeholders.
+The two `test_node_*` packages are learning leftovers from the start of this
+workspace. They do nothing but log a line once a second, and they are the
+commented examples of how parameters reach a node:
 
 ```bash
-ros2 launch robot_bringup robot_bridge.launch.py   # starts the nodes with every YAML file
+ros2 run test_node_python test_node_python
+ros2 run test_node_cpp test_node_cpp
 ```
-
-- **Add a value:** copy a line in a YAML file, then `colcon build`.
-- **Add a YAML file:** copy an existing file in `config/`, change its prefix,
-  then `colcon build`. The launch file loads every `*.yaml` automatically.
-- **Use a value in a node:** declare it with `declare_parameter`, then read it
-  with `get_parameter`. See `test_node_python.py` and `test_node_cpp.cpp`.
-- A value that is in a YAML file but not declared in a node is ignored by that node.
 
 ## Troubleshooting
 
@@ -136,24 +374,57 @@ ros2 launch robot_bringup robot_bridge.launch.py   # starts the nodes with every
 |---|---|
 | `Package '...' not found` | The workspace is not sourced: `source ~/robot_ws/install/setup.bash` |
 | Code changes have no effect | Rebuild with `colcon build`, then source again |
+| RViz opens but the arm is missing | Git LFS was not installed before cloning, so the STL files are text pointers. Run `git lfs install` then `git lfs pull` |
+| `ros2 launch` cannot find `joint_state_publisher_gui` | `sudo apt install ros-humble-joint-state-publisher-gui` |
+| The bridge says `could not open port` | Wrong `hardware.port`, or the board moved to another `/dev/ttyACM*`. `ls /dev/serial/by-id/` gives a name that never moves |
+| Homing says nothing and nothing moves | The bridge is not running, so no `/robot/joint_states` arrives |
+| The arm was homed and 0 rad is wrong again | The bridge was restarted, which resets the Arduino. Home again |
+| Nothing moves and no error anywhere | The emergency button is held down, or its wire is broken. Both read as pressed |
 | `ros2 node list` is empty | The nodes are not running, or `ROS_DOMAIN_ID` differs between terminals |
-| Red squiggles on `#include "rclcpp/rclcpp.hpp"` in VS Code | Reload the window; make sure the C/C++ extension (`ms-vscode.cpptools`) is installed |
+
+[docs/notes.md](docs/notes.md) has a much longer version of this table.
 
 ## Firmware
 
 `firmware/` is a PlatformIO project for the Arduino Mega 2560 that drives the
 six stepper motors and reads the six limit switches. It is not a ROS 2 package
-and `colcon build` ignores it.
+and `colcon build` ignores it, because it sits outside `src/` and carries a
+`COLCON_IGNORE` file.
 
-The firmware is deliberately dumb: it reads sensors and drives motors, and
-every decision is made by ROS 2 over a serial link. See
-[firmware/README.md](firmware/README.md).
+```bash
+cd firmware
+pio run                   # compile
+pio run --target upload   # compile and flash
+pio device monitor        # serial monitor, Ctrl+C to quit
+```
+
+See [firmware/README.md](firmware/README.md).
 
 ## Notes
 
-[docs/notes.md](docs/notes.md) collects the commands, the gotchas and the
-design decisions of this workspace.
+[docs/notes.md](docs/notes.md) collects the commands, the traps and the design
+decisions of this workspace. It is written for one reader, but it is the most
+useful file here if something does not work.
 
-## License
+## Credits and licenses
 
-Licensed under the [Apache License 2.0](LICENSE).
+The arm is built on the **PAROL6 desktop robot arm** by
+[Source Robotics](https://github.com/Source-Robotics/PAROL6-Desktop-robot-arm).
+The mechanical design, the gear ratios and the joint travels are theirs. Their
+hardware files are published under **CERN-OHL-S-2.0**.
+
+Where the meshes in `robot_description/meshes/` come from:
+
+| Mesh | Origin | License |
+|---|---|---|
+| `base`, `shoulder`, `upperArm`, `elbow`, `forearm`, `wrist` | PAROL6 parts, modified for this build | CERN-OHL-S-2.0, as derived work |
+| `electronics_box` | my own design | Apache-2.0, with the rest of this repo |
+| every `simplify_*` | simplified by me from the visual mesh above it | same license as the mesh it comes from |
+
+**The code in this repository is licensed under the
+[Apache License 2.0](LICENSE).** That covers the nodes, the launch files, the
+URDF, the firmware and the YAML files. It does not change the license of the
+PAROL6 hardware files, which stay CERN-OHL-S-2.0.
+
+This is not an official PAROL6 project, and it is not endorsed by Source
+Robotics.

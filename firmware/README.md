@@ -43,8 +43,12 @@ sends commands over the USB serial link.
 The only logic that stays here is immediate safety, because serial latency is
 too high for it:
 
-- stop a motor when its own limit switch triggers;
-- stop everything if no command arrives for N milliseconds (watchdog).
+- stop a joint when its own limit switch closes, in that direction only;
+- freeze everything while the emergency button is held down.
+
+There is no watchdog. Nothing in the firmware notices when the host stops
+talking, so a target already given is carried out whatever happens to ROS 2.
+Worth adding, not written yet.
 
 micro-ROS is not an option on this board: the ATmega2560 has 8 KB of RAM and
 micro-ROS does not support AVR. The link is therefore a plain text protocol
@@ -52,18 +56,19 @@ over serial, read by a bridge node on the ROS 2 side.
 
 ## Current state
 
-`src/main.cpp` is still the standalone demo: every joint moves forward and
-back forever, with no communication. It is the working starting point, kept
-unchanged.
+`src/main.cpp` speaks the serial protocol and is what the ROS 2 bridge talks
+to. The three things that had to change for the ROS 2 link are done:
 
-What has to change for the ROS 2 link:
+1. **`loop()` never blocks.** No `delay()` and no waiting loop. Each pass reads
+   the serial port, steps every joint at most once, and sends the status lines
+   when they are due, every 100 ms.
+2. **The link runs at 250000 baud**, and `monitor_speed` in `platformio.ini`
+   matches `Serial.begin()`.
+3. **The limit switches are direction-aware.** A switch blocks only the
+   direction the joint was travelling when it closed, so a joint sitting on its
+   own switch can still move off it. That is what makes homing possible.
 
-1. **`loop()` must never block.** Today it uses `delay()` and
-   `while (distanceToGo() != 0)`; while those run, incoming serial commands
-   cannot be read. Each pass of the loop should instead read the serial port,
-   call `run()` once per motor, and send status periodically.
-2. **Raise the baud rate** from 9600 to 115200, and keep `monitor_speed` in
-   `platformio.ini` in sync.
-3. **Make the limit switches direction-aware.** Right now a pressed switch
-   blocks the joint in both directions, so a joint resting on its switch can
-   never move away from it, which breaks homing.
+The lines it accepts and sends are listed at the top of `src/main.cpp`. The
+rest of the numbers: switches debounced for 5 ms, a top speed of 400 steps per
+second with 400 steps per second squared of acceleration, and the emergency
+button read on D28 on every pass of `loop()`.

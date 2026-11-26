@@ -15,8 +15,8 @@ setup(
     zip_safe=True,
     maintainer='luca',
     maintainer_email='145957795+Luca40mx@users.noreply.github.com',
-    description='TODO: Package description',
-    license='TODO: License declaration',
+    description='Serial bridge between ROS 2 and the Arduino Mega firmware',
+    license='Apache-2.0',
     extras_require={
         'test': [
             'pytest',
