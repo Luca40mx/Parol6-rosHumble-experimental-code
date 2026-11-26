@@ -1,7 +1,7 @@
 # Parol6 rosHumble experimental code
 
 <!-- Drop the recording in docs/media/arm_rviz.gif and this image appears. -->
-![The arm moving in RViz](docs/media/arm_rviz.gif)
+![The arm moving in RViz](docs/media/real_Robot_RVIZ_simulation.gif)
 
 Experimental ROS 2 Humble workspace for a desktop robot arm built on the PAROL6
 design. It is a learning workspace, written while learning ROS 2, and it is kept
